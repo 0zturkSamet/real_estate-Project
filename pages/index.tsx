@@ -1,8 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Flex, Box, Text, Button } from "@chakra-ui/react";
-import { baseUrl, fetchApi } from "../utils/fetchApi";
-import Property from "../components/Property";
+import { baseUrl, fetchApi, Property, ApiResponse } from "../utils/fetchApi";
+import PropertyCard from "../components/Property";
+
+interface BannerProps {
+  purpose: string;
+  title1: string;
+  title2: string;
+  desc1: string;
+  desc2: string;
+  buttonText: string;
+  linkName: string;
+  imageUrl: string;
+}
+
 const Banner = ({
   purpose,
   title1,
@@ -12,9 +24,9 @@ const Banner = ({
   buttonText,
   linkName,
   imageUrl,
-}) => (
+}: BannerProps) => (
   <Flex flexWrap="wrap" justifyContent="center" alignItems="center" m="10">
-    <Image src={imageUrl} width={500} height={300} alt="baner" />
+    <Image src={imageUrl} width={500} height={300} alt="banner" />
     <Box p="5">
       <Text color="gray.500" fontSize="sm" fontWeight="medium">
         {purpose}
@@ -24,7 +36,7 @@ const Banner = ({
         <br />
         {title2}
       </Text>
-      <Text fontSize="1g" paddingTop="3" paddingBottom="3" color="gray.700">
+      <Text fontSize="lg" paddingTop="3" paddingBottom="3" color="gray.700">
         {desc1}
         <br />
         {desc2}
@@ -35,7 +47,13 @@ const Banner = ({
     </Box>
   </Flex>
 );
-export default function Home(propertiesForRent, propertiesForSale) {
+
+interface HomeProps {
+  propertiesForRent: Property[];
+  propertiesForSale: Property[];
+}
+
+export default function Home({ propertiesForRent, propertiesForSale }: HomeProps) {
   return (
     <Box>
       <Banner
@@ -49,8 +67,8 @@ export default function Home(propertiesForRent, propertiesForSale) {
         imageUrl="https://bayut-production.s3.eu-central-1.amazonaws.com/image/145426814/33973352624c48628e41f2ec460faba4"
       />
       <Flex flexWrap="wrap">
-        {propertiesForRent.map((property) => (
-          <Property property={property} key={property.id} />
+        {propertiesForRent?.map((property) => (
+          <PropertyCard property={property} key={property.id} />
         ))}
       </Flex>
       <Banner
@@ -64,24 +82,27 @@ export default function Home(propertiesForRent, propertiesForSale) {
         imageUrl="https://bayut-production.s3.eu-central-1.amazonaws.com/image/110993385/6a070e8e1bae4f7d8c1429bc303d2008"
       />
       <Flex flexWrap="wrap">
-        {propertiesForSale.map((property) => (
-          <Property property={property} key={property.id} />
+        {propertiesForSale?.map((property) => (
+          <PropertyCard property={property} key={property.id} />
         ))}
       </Flex>
     </Box>
   );
 }
+
 export async function getStaticProps() {
-  const propertyForSale = await fetchApi(
+  const propertyForSale = await fetchApi<ApiResponse>(
     `${baseUrl}/properties/list?locationExternalIDs=5002&purpose=for-sale&hitsPerPage=6`
   );
-  const propertyForRent = await fetchApi(
+  const propertyForRent = await fetchApi<ApiResponse>(
     `${baseUrl}/properties/list?locationExternalIDs=5002&purpose=for-rent&hitsPerPage=6`
   );
+
   return {
     props: {
-      propertiesForSale: propertyForSale?.hits,
-      propertiesForRent: propertyForRent?.hits,
+      propertiesForSale: propertyForSale?.hits || [],
+      propertiesForRent: propertyForRent?.hits || [],
     },
+    revalidate: 3600, // Revalidate every hour
   };
 }

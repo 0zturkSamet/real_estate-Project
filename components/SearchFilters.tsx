@@ -13,26 +13,36 @@ import { useRouter } from "next/router";
 import { MdCancel } from "react-icons/md";
 import Image from "next/image";
 
-import { filterData, getFilterValues } from "../utils/filterData";
+import { filterData, getFilterValues, FilterValues } from "../utils/filterData";
 import { baseUrl, fetchApi } from "../utils/fetchApi";
 import noresult from "../assets/images/noresult.svg";
+
+interface Location {
+  id: number;
+  name: string;
+  externalID: string;
+}
+
+interface LocationResponse {
+  hits: Location[];
+}
 
 export default function SearchFilters() {
   const [filters] = useState(filterData);
   const [searchTerm, setSearchTerm] = useState("");
-  const [locationData, setLocationData] = useState();
+  const [locationData, setLocationData] = useState<Location[]>();
   const [showLocations, setShowLocations] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const searchProperties = (filterValues) => {
+  const searchProperties = (filterValues: FilterValues) => {
     const path = router.pathname;
     const { query } = router;
 
     const values = getFilterValues(filterValues);
 
     values.forEach((item) => {
-      if (item.value && filterValues?.[item.name]) {
+      if (item.value && filterValues?.[item.name as keyof FilterValues]) {
         query[item.name] = item.value;
       }
     });
@@ -44,7 +54,7 @@ export default function SearchFilters() {
     if (searchTerm !== "") {
       const fetchData = async () => {
         setLoading(true);
-        const data = await fetchApi(
+        const data = await fetchApi<LocationResponse>(
           `${baseUrl}/auto-complete?query=${searchTerm}`
         );
         setLoading(false);
@@ -137,7 +147,7 @@ export default function SearchFilters() {
                     marginTop="5"
                     marginBottom="5"
                   >
-                    <Image src={noresult} />
+                    <Image src={noresult} alt="No results" />
                     <Text fontSize="xl" marginTop="3">
                       Waiting to search!
                     </Text>

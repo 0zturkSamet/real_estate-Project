@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  favorites Favorite[]
+}
+
+model Favorite {
+  id                String   @id @default(cuid())
+  userId            String
+  propertyId        String
+  externalID        String
+  title             String
+  price             Int
+  rentFrequency     String?
+  rooms             Int?
+  baths             Int?
+  area              Float?
+  coverPhotoUrl     String?
+  agencyLogoUrl     String?
+  isVerified        Boolean  @default(false)
+  purpose           String   // "for-rent" or "for-sale"
+  createdAt         DateTime @default(now())
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, externalID])
+  @@index([userId])
+  @@index([externalID])
+}
+
+model PropertyView {
+  id                String   @id @default(cuid())
+  propertyId        String
+  externalID        String
+  viewCount         Int      @default(1)
+  lastViewedAt      DateTime @default(now())
+
+  @@unique([externalID])
+  @@index([externalID])
+}

@@ -1,4 +1,15 @@
-export const filterData = [
+export interface FilterItem {
+  name: string;
+  value: string;
+}
+
+export interface Filter {
+  items: FilterItem[];
+  placeholder: string;
+  queryName: string;
+}
+
+export const filterData: Filter[] = [
   {
     items: [
       { name: "Buy", value: "for-sale" },
@@ -134,7 +145,25 @@ export const filterData = [
   },
 ];
 
-export const getFilterValues = (filterValues) => {
+export interface FilterValues {
+  purpose?: string;
+  rentFrequency?: string;
+  categoryExternalID?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  areaMax?: string;
+  roomsMin?: string;
+  bathsMin?: string;
+  sort?: string;
+  locationExternalIDs?: string;
+}
+
+export interface FilterValue {
+  name: string;
+  value: string | undefined;
+}
+
+export const getFilterValues = (filterValues: FilterValues): FilterValue[] => {
   const {
     purpose,
     rentFrequency,
@@ -148,7 +177,7 @@ export const getFilterValues = (filterValues) => {
     locationExternalIDs,
   } = filterValues;
 
-  const values = [
+  const values: FilterValue[] = [
     {
       name: "purpose",
       value: purpose,
